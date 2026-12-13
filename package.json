@@ -1,0 +1,15 @@
+{
+  "name": "tank-1990-multiplayer-dvd",
+  "version": "1.0.0",
+  "description": "Tank 1990: Multiplayer DVD Edition - Retro 8-bit Tank Wars with 1-4 Co-op, 2-8 PvP Battle, 10 Battlefields, Upgrades & QR Invite",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}

@@ -1,0 +1,2371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>TANK 1990: MULTIPLAYER DVD EDITION</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --panel: #8c8c8c;
+    --panel-dark: #5a5a5a;
+    --panel-light: #b8b8b8;
+    --gold: #f5c842;
+    --red: #e03c28;
+    --green: #38c958;
+    --cyan: #38d9f5;
+    --ink: #111111;
+    --font: 'Courier New', Courier, monospace;
+  }
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%;
+    background: var(--bg); color: #f2f2f2;
+    font-family: var(--font);
+    overflow: hidden;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  #app {
+    width: 100%; max-width: 960px; height: 100%; max-height: 720px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 8px; position: relative;
+  }
+  .dvd-bezel {
+    background: #1c1f26;
+    border: 4px solid #3a3f4b;
+    box-shadow: 0 0 0 4px #07080b, 0 18px 45px rgba(0,0,0,0.85);
+    border-radius: 6px;
+    padding: 10px;
+    display: flex; flex-direction: column; align-items: center;
+    width: 100%; max-width: 780px;
+  }
+  .dvd-topbar {
+    width: 100%; display: flex; justify-content: space-between; align-items: center;
+    padding: 0 4px 8px 4px; font-size: 12px; font-weight: bold; letter-spacing: 1px;
+    color: #aab2c0; border-bottom: 2px solid #2b303b; margin-bottom: 8px;
+  }
+  .net-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 2px 8px; border-radius: 3px; font-size: 11px;
+    background: #12151c; border: 1px solid #3a404e;
+  }
+  .net-dot {
+    width: 8px; height: 8px; border-radius: 50%; display: inline-block;
+    background: #f59e0b;
+  }
+  .net-dot.online { background: #22c55e; box-shadow: 0 0 6px #22c55e; }
+  .screen { display: none; width: 100%; }
+  .screen.active { display: flex; flex-direction: column; align-items: center; }
+
+  /* TITLE SCREEN */
+  .title-box {
+    width: 100%; background: #000; border: 3px solid #444;
+    padding: 18px 14px; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .logo-title {
+    font-size: clamp(24px, 5vw, 42px); font-weight: 900; letter-spacing: 3px;
+    color: var(--gold);
+    text-shadow: 3px 3px 0 #b82918, 6px 6px 0 #3a0c06;
+    margin: 0;
+  }
+  .logo-sub {
+    font-size: 13px; color: #b8c0cc; letter-spacing: 2px; margin-top: -6px;
+  }
+  .profile-bar {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center;
+    background: #14171f; border: 2px solid #2d3340; padding: 8px 12px; width: 100%; max-width: 560px;
+  }
+  .profile-bar input {
+    background: #090b0f; border: 2px solid #555; color: var(--gold);
+    font-family: var(--font); font-weight: bold; font-size: 14px;
+    padding: 5px 8px; width: 140px; text-transform: uppercase;
+  }
+  .coin-pill {
+    background: #231d0b; border: 2px solid var(--gold); color: var(--gold);
+    padding: 4px 10px; font-weight: bold; font-size: 13px;
+  }
+  .menu-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px; width: 100%; max-width: 560px;
+  }
+  @media (max-width: 560px) { .menu-grid { grid-template-columns: 1fr; } }
+
+  .retro-btn {
+    background: #222630; color: #fff;
+    border: 3px solid #666; border-bottom-color: #333; border-right-color: #333;
+    padding: 10px 12px; font-family: var(--font); font-weight: bold; font-size: 13px;
+    cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+    transition: transform 0.06s, background 0.1s;
+  }
+  .retro-btn:hover { background: #2f3544; border-color: var(--gold); color: var(--gold); }
+  .retro-btn:active { transform: translateY(2px); }
+  .retro-btn.primary { background: #9c2316; border-color: #f06454; color: #fff; }
+  .retro-btn.primary:hover { background: #bd2c1d; color: var(--gold); }
+  .retro-btn.green { background: #196b2e; border-color: #4ce072; color: #fff; }
+  .retro-btn.green:hover { background: #228a3d; }
+  .retro-btn.cyan { background: #145b70; border-color: #48d1f7; color: #fff; }
+  .retro-btn.cyan:hover { background: #1b7791; }
+  .retro-btn.sm { padding: 6px 9px; font-size: 11px; }
+  .retro-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* SUB SCREENS (HUB / LOBBY / ARMORY / MAPS) */
+  .sub-panel {
+    width: 100%; background: #0d1016; border: 3px solid #444;
+    padding: 14px; display: flex; flex-direction: column; gap: 12px;
+    max-height: 580px; overflow-y: auto;
+  }
+  .sub-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #2c323f; padding-bottom: 8px;
+  }
+  .sub-header h2 { margin: 0; font-size: 18px; color: var(--gold); letter-spacing: 1px; }
+  .hub-cards {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+  }
+  @media (max-width: 600px) { .hub-cards { grid-template-columns: 1fr; } }
+  .hub-card {
+    background: #151922; border: 2px solid #3c4354; padding: 16px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 12px;
+  }
+  .hub-card h3 { margin: 0; color: var(--cyan); font-size: 16px; }
+  .hub-card p { margin: 0; font-size: 12px; color: #b5bcc9; line-height: 1.45; }
+
+  .join-form {
+    display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 0 auto; width: 100%;
+    background: #151922; border: 2px solid #3c4354; padding: 16px;
+  }
+  .code-row { display: flex; gap: 8px; }
+  .code-input {
+    flex: 1; background: #07090d; border: 3px solid var(--gold); color: var(--gold);
+    font-family: var(--font); font-size: 24px; font-weight: 900; letter-spacing: 6px;
+    text-align: center; padding: 8px; text-transform: uppercase;
+  }
+  .color-swatches { display: flex; flex-wrap: wrap; gap: 6px; }
+  .swatch {
+    width: 28px; height: 28px; border: 3px solid #222; cursor: pointer;
+  }
+  .swatch.selected { border-color: #fff; transform: scale(1.12); box-shadow: 0 0 8px #fff; }
+
+  /* LOBBY */
+  .lobby-top {
+    display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center;
+    background: #161b24; border: 2px solid #373f50; padding: 10px;
+  }
+  .room-badge {
+    font-size: 16px; font-weight: 900; color: var(--gold);
+    background: #090b10; border: 2px dashed var(--gold); padding: 4px 10px; letter-spacing: 2px;
+  }
+  .roster-list {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 560px) { .roster-list { grid-template-columns: 1fr; } }
+  .roster-slot {
+    background: #151922; border: 2px solid #384052; padding: 8px 10px;
+    display: flex; justify-content: space-between; align-items: center; font-size: 12px;
+  }
+  .slot-left { display: flex; align-items: center; gap: 8px; }
+  .tank-dot { width: 16px; height: 16px; border: 2px solid #fff; }
+  .tag {
+    font-size: 10px; padding: 1px 5px; background: #283040; color: #cbd5e1; border-radius: 2px;
+  }
+  .tag.host { background: #78350f; color: #fde68a; }
+  .tag.bot { background: #1e3a8a; color: #bfdbfe; }
+  .tag.local { background: #14532d; color: #bbf7d0; }
+
+  /* ARMORY */
+  .armory-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  @media (max-width: 580px) { .armory-grid { grid-template-columns: 1fr; } }
+  .upg-card {
+    background: #151922; border: 2px solid #384052; padding: 10px;
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .upg-pips { display: flex; gap: 4px; }
+  .pip { height: 8px; flex: 1; background: #262c3a; border: 1px solid #444; }
+  .pip.filled { background: var(--gold); }
+  .chassis-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  @media (max-width: 540px) { .chassis-row { grid-template-columns: repeat(2, 1fr); } }
+  .chassis-card {
+    background: #151922; border: 2px solid #384052; padding: 8px; text-align: center; cursor: pointer;
+    font-size: 11px;
+  }
+  .chassis-card.selected { border-color: var(--gold); background: #232015; }
+
+  /* MAPS GRID */
+  .maps-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px;
+  }
+  @media (max-width: 680px) { .maps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .map-card {
+    background: #151922; border: 2px solid #384052; padding: 6px;
+    display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
+    font-size: 11px; text-align: center;
+  }
+  .map-card.selected { border-color: var(--gold); background: #262214; }
+  .map-card canvas { border: 1px solid #555; background: #000; width: 90px; height: 90px; image-rendering: pixelated; }
+
+  /* GAMEPLAY ARENA + CLASSIC DVD HUD */
+  .arena-wrap {
+    display: flex; flex-direction: row; align-items: stretch; justify-content: center;
+    background: #6e6e6e; border: 4px solid #9c9c9c; padding: 6px; gap: 6px;
+  }
+  #gameCanvas {
+    background: #000; display: block;
+    width: min(64vw, 480px); height: min(64vw, 480px);
+    max-width: 480px; max-height: 480px;
+    image-rendering: pixelated;
+    border: 2px solid #222;
+  }
+  .dvd-hud {
+    width: 148px; background: var(--panel); color: var(--ink);
+    border-left: 3px solid var(--panel-dark);
+    padding: 8px 6px; display: flex; flex-direction: column; justify-content: space-between;
+    font-weight: 900; font-size: 12px;
+  }
+  .enemy-icons {
+    display: grid; grid-template-columns: repeat(2, 16px); gap: 4px; justify-content: center;
+    padding: 4px 0; min-height: 150px; align-content: start;
+  }
+  .e-icon {
+    width: 14px; height: 14px; background: #1a1a1a; border: 1px solid #444;
+    position: relative;
+  }
+  .e-icon::after {
+    content: ''; position: absolute; top: 2px; left: 3px; width: 8px; height: 9px;
+    background: #b82518;
+  }
+  .hud-block {
+    border-top: 2px solid var(--panel-dark); padding-top: 6px; text-align: center;
+  }
+  .hud-val { font-size: 16px; color: #000; margin-top: 2px; }
+  .flag-icon {
+    display: inline-block; width: 0; height: 0;
+    border-top: 8px solid transparent; border-bottom: 8px solid transparent;
+    border-left: 14px solid #c92414; vertical-align: middle; margin-right: 4px;
+  }
+
+  /* MOBILE CONTROLS */
+  .touch-bar {
+    display: none; width: 100%; max-width: 640px; justify-content: space-between; align-items: center;
+    padding: 8px 12px 0 12px;
+  }
+  @media (pointer: coarse), (max-width: 720px) {
+    .touch-bar { display: flex; }
+    #gameCanvas { width: min(62vw, 360px); height: min(62vw, 360px); }
+    .dvd-hud { width: 112px; font-size: 10px; }
+  }
+  .dpad {
+    display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 3px;
+  }
+  .t-btn {
+    background: #282d38; border: 2px solid #6b7280; color: #fff; font-weight: bold; font-size: 16px;
+    display: flex; align-items: center; justify-content: center; border-radius: 6px; touch-action: none;
+  }
+  .t-btn:active { background: var(--gold); color: #000; }
+  .fire-btn {
+    width: 78px; height: 78px; border-radius: 50%; background: #b91c1c; border: 4px solid #fca5a5;
+    color: #fff; font-weight: 900; font-size: 14px; display: flex; align-items: center; justify-content: center;
+    touch-action: none;
+  }
+  .fire-btn:active { background: #ef4444; transform: scale(0.95); }
+
+  /* MODAL (QR & MATCH RESULT) */
+  .modal-backdrop {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.82);
+    display: none; align-items: center; justify-content: center; z-index: 50; padding: 14px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #151922; border: 3px solid var(--gold); padding: 18px;
+    max-width: 400px; width: 100%; text-align: center;
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .qr-frame {
+    background: #fff; padding: 12px; border: 4px solid #222; display: inline-block;
+  }
+  .invite-url {
+    width: 100%; background: #090b10; border: 1px solid #444; color: var(--cyan);
+    padding: 6px; font-size: 11px; word-break: break-all; font-family: var(--font);
+  }
+  .toast {
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    background: #1f2937; border: 2px solid var(--gold); color: var(--gold);
+    padding: 7px 14px; font-size: 12px; font-weight: bold; z-index: 80;
+    opacity: 0; pointer-events: none; transition: opacity 0.2s;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="dvd-bezel">
+    <div class="dvd-topbar">
+      <span>DVD-VIDEO // TANK 1990 MULTIPLAYER</span>
+      <div class="net-badge">
+        <span id="netDot" class="net-dot"></span>
+        <span id="netText">CONNECTING...</span>
+      </div>
+    </div>
+
+    <!-- 1. TITLE SCREEN -->
+    <div id="screen-title" class="screen active">
+      <div class="title-box">
+        <h1 class="logo-title">TANK 1990</h1>
+        <div class="logo-sub">MULTIPLAYER DVD EDITION</div>
+
+        <div class="profile-bar">
+          <span style="font-size:12px;color:#aaa;">CALLSIGN:</span>
+          <input id="playerNameInput" maxlength="12" value="PLAYER 1" />
+          <div class="coin-pill">COINS: <span id="coinDisplay">500</span></div>
+          <button class="retro-btn sm cyan" onclick="openQrModal(false)">SHARE GAME QR</button>
+        </div>
+
+        <div class="menu-grid">
+          <button class="retro-btn primary" onclick="startSinglePlayer()">1 PLAYER CAMPAIGN</button>
+          <button class="retro-btn green" onclick="openMpHub('coop')">MULTIPLAYER ADVENTURE (1-4P)</button>
+          <button class="retro-btn cyan" onclick="openMpHub('battle')">MULTIPLAYER BATTLE (2-8P)</button>
+          <button class="retro-btn" onclick="openScreen('screen-armory')">TANK ARMORY &amp; UPGRADES</button>
+          <button class="retro-btn" onclick="openScreen('screen-maps')">SELECT BATTLEFIELD (<span id="selectedMapBadge">1/10</span>)</button>
+          <button class="retro-btn" onclick="toggleAudio()"><span id="audioLabel">SFX: ON</span></button>
+        </div>
+
+        <div style="font-size:11px;color:#8892a4;line-height:1.4;">
+          P1: WASD / ARROWS + SPACE &nbsp;|&nbsp; LOCAL P2: IJKL + ENTER &nbsp;|&nbsp; 10 ARENAS &amp; ONLINE ROOMS
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. MULTIPLAYER HUB (SEPARATE CREATE VS JOIN) -->
+    <div id="screen-hub" class="screen">
+      <div class="sub-panel">
+        <div class="sub-header">
+          <h2 id="hubTitle">MULTIPLAYER ADVENTURE (1-4P)</h2>
+          <button class="retro-btn sm" onclick="openScreen('screen-title')">&larr; BACK</button>
+        </div>
+        <div class="hub-cards">
+          <div class="hub-card">
+            <div>
+              <h3>+ CREATE ROOM</h3>
+              <p style="margin-top:6px;">Host a new squad room. Starts with only you—add bots, local P2, or invite friends via 4-letter code &amp; QR scan.</p>
+            </div>
+            <button class="retro-btn green" onclick="createRoom()">[ + CREATE ROOM ]</button>
+          </div>
+          <div class="hub-card">
+            <div>
+              <h3>&rarr; JOIN ROOM</h3>
+              <p style="margin-top:6px;">Enter a friend's 4-letter room code or scan their QR invite link to join their live squad lobby.</p>
+            </div>
+            <button class="retro-btn cyan" onclick="openJoinScreen()">[ &rarr; JOIN ROOM ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. JOIN ROOM SCREEN -->
+    <div id="screen-join" class="screen">
+      <div class="sub-panel">
+        <div class="sub-header">
+          <h2>JOIN MULTIPLAYER ROOM</h2>
+          <button class="retro-btn sm" onclick="openScreen('screen-hub')">&larr; BACK</button>
+        </div>
+        <div class="join-form">
+          <label style="font-size:12px;color:#cbd5e1;">4-LETTER ROOM CODE:</label>
+          <div class="code-row">
+            <input id="joinCodeInput" class="code-input" maxlength="4" placeholder="ABCD" />
+            <button class="retro-btn" onclick="pasteRoomCode()">PASTE</button>
+          </div>
+          <label style="font-size:12px;color:#cbd5e1;">YOUR CALLSIGN:</label>
+          <input id="joinNameInput" style="background:#090b0f;border:2px solid #555;color:#fff;padding:8px;font-family:var(--font);font-weight:bold;text-transform:uppercase;" maxlength="12" />
+          <label style="font-size:12px;color:#cbd5e1;">TANK PAINT COLOR:</label>
+          <div id="joinColorSwatches" class="color-swatches"></div>
+          <button class="retro-btn primary" style="margin-top:6px;" onclick="submitJoinRoom()">JOIN BATTLE &rarr;</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. ROOM LOBBY -->
+    <div id="screen-lobby" class="screen">
+      <div class="sub-panel">
+        <div class="sub-header">
+          <h2 id="lobbyModeTitle">ADVENTURE LOBBY</h2>
+          <button class="retro-btn sm" onclick="leaveRoom()">LEAVE ROOM</button>
+        </div>
+
+        <div class="lobby-top">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:#aaa;">ROOM:</span>
+            <span id="lobbyCode" class="room-badge">----</span>
+            <button class="retro-btn sm cyan" onclick="openQrModal(true)">INVITE / QR</button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+            <button id="btnSelectLobbyMap" class="retro-btn sm" onclick="openScreen('screen-maps', true)">MAP: <span id="lobbyMapName">#1</span></button>
+            <select id="battleGoalSelect" onchange="changeBattleGoal()" style="display:none;background:#111;color:var(--gold);border:2px solid #555;padding:5px;font-family:var(--font);font-weight:bold;font-size:11px;">
+              <option value="survival">GOAL: LAST TANK STANDING</option>
+              <option value="deathmatch">GOAL: FIRST TO 10 KILLS</option>
+            </select>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center;">
+          <span style="font-size:12px;color:#cbd5e1;">SQUAD ROSTER (<span id="rosterCount">1/4</span>):</span>
+          <div style="display:flex;gap:6px;">
+            <button id="btnAddBot" class="retro-btn sm" onclick="addBotSlot()">+ ADD BOT</button>
+            <button id="btnAddLocalP2" class="retro-btn sm" onclick="addLocalP2Slot()">+ ADD LOCAL P2</button>
+          </div>
+        </div>
+
+        <div id="rosterList" class="roster-list"></div>
+
+        <button id="btnStartMatch" class="retro-btn primary" style="width:100%;padding:12px;font-size:15px;" onclick="hostStartMatch()">START MISSION &rarr;</button>
+      </div>
+    </div>
+
+    <!-- 5. TANK ARMORY & UPGRADES -->
+    <div id="screen-armory" class="screen">
+      <div class="sub-panel">
+        <div class="sub-header">
+          <h2>TANK ARMORY (COINS: <span id="armoryCoins">500</span>)</h2>
+          <button class="retro-btn sm" onclick="openScreen('screen-title')">&larr; DONE</button>
+        </div>
+        <div style="font-size:12px;color:#cbd5e1;">CHASSIS TYPE:</div>
+        <div id="chassisRow" class="chassis-row"></div>
+        <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">SYSTEM UPGRADES (MAX LV.5):</div>
+        <div id="armoryGrid" class="armory-grid"></div>
+      </div>
+    </div>
+
+    <!-- 6. 10 BATTLEFIELDS SELECTOR -->
+    <div id="screen-maps" class="screen">
+      <div class="sub-panel">
+        <div class="sub-header">
+          <h2>SELECT BATTLEFIELD (10 ARENAS)</h2>
+          <button class="retro-btn sm" onclick="closeMapSelector()">&larr; CONFIRM</button>
+        </div>
+        <div id="mapsGrid" class="maps-grid"></div>
+      </div>
+    </div>
+
+    <!-- 7. GAMEPLAY SCREEN -->
+    <div id="screen-game" class="screen">
+      <div class="arena-wrap">
+        <canvas id="gameCanvas" width="480" height="480"></canvas>
+        <div class="dvd-hud">
+          <div>
+            <div style="text-align:center;font-size:11px;border-bottom:2px solid #555;padding-bottom:3px;" id="hudModeLabel">ENEMIES</div>
+            <div id="enemyIcons" class="enemy-icons"></div>
+          </div>
+          <div>
+            <div class="hud-block">
+              <div>1P LIVES</div>
+              <div id="hudLives" class="hud-val">3</div>
+            </div>
+            <div class="hud-block">
+              <div>SCORE</div>
+              <div id="hudScore" class="hud-val">0</div>
+            </div>
+            <div class="hud-block">
+              <div>STAGE</div>
+              <div class="hud-val"><span class="flag-icon"></span><span id="hudStage">1</span></div>
+            </div>
+            <div class="hud-block">
+              <button class="retro-btn sm" style="width:100%;" onclick="quitMatch()">EXIT</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- MOBILE TOUCH CONTROLS -->
+      <div class="touch-bar">
+        <div class="dpad">
+          <div></div>
+          <button class="t-btn" data-dir="0">&uarr;</button>
+          <div></div>
+          <button class="t-btn" data-dir="3">&larr;</button>
+          <div></div>
+          <button class="t-btn" data-dir="1">&rarr;</button>
+          <div></div>
+          <button class="t-btn" data-dir="2">&darr;</button>
+          <div></div>
+        </div>
+        <button id="touchFireBtn" class="fire-btn">FIRE</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- QR & INVITE MODAL -->
+<div id="qrModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h3 style="margin:0;color:var(--gold);" id="qrModalTitle">SCAN QR TO PLAY</h3>
+    <div class="qr-frame">
+      <canvas id="qrCanvas" width="180" height="180"></canvas>
+    </div>
+    <div id="inviteUrlBox" class="invite-url"></div>
+    <div style="display:flex;gap:8px;width:100%;">
+      <button class="retro-btn cyan" style="flex:1;" onclick="copyInviteUrl()">COPY LINK</button>
+      <button class="retro-btn" style="flex:1;" onclick="closeQrModal()">CLOSE</button>
+    </div>
+  </div>
+</div>
+
+<!-- MATCH RESULT MODAL -->
+<div id="resultModal" class="modal-backdrop">
+  <div class="modal-box">
+    <h2 id="resultTitle" style="margin:0;color:var(--gold);">STAGE CLEAR!</h2>
+    <p id="resultSub" style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.5;"></p>
+    <button class="retro-btn primary" style="width:100%;" onclick="handleResultAction()">CONTINUE &rarr;</button>
+  </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ============================================================================
+   1. REAL CAMERA-SCANNABLE QR CODE GENERATOR (BYTE MODE, VERSION 1-4, ECC-L)
+   ============================================================================ */
+const QRGen = (() => {
+  const GF_EXP = new Uint8Array(512);
+  const GF_LOG = new Uint8Array(256);
+  let x = 1;
+  for (let i = 0; i < 255; i++) {
+    GF_EXP[i] = x;
+    GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 0x100) x ^= 0x11d;
+  }
+  for (let i = 255; i < 512; i++) GF_EXP[i] = GF_EXP[i - 255];
+
+  function gfMul(a, b) {
+    return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]];
+  }
+  function polyMul(p, q) {
+    const r = new Uint8Array(p.length + q.length - 1);
+    for (let i = 0; i < p.length; i++)
+      for (let j = 0; j < q.length; j++)
+        r[i + j] ^= gfMul(p[i], q[j]);
+    return r;
+  }
+  function rsGenerator(nsym) {
+    let g = new Uint8Array([1]);
+    for (let i = 0; i < nsym; i++) g = polyMul(g, new Uint8Array([1, GF_EXP[i]]));
+    return g;
+  }
+  function rsEncode(data, nsym) {
+    const gen = rsGenerator(nsym);
+    const res = new Uint8Array(data.length + nsym);
+    res.set(data);
+    for (let i = 0; i < data.length; i++) {
+      const coef = res[i];
+      if (coef !== 0) {
+        for (let j = 0; j < gen.length; j++) res[i + j] ^= gfMul(gen[j], coef);
+      }
+    }
+    return res.slice(data.length);
+  }
+
+  // Version capacities (ECC-L): [ver, totalCodewords, dataCodewords, ecCodewords, alignCenters]
+  const VERSIONS = [
+    [1, 26, 19, 7, []],
+    [2, 44, 34, 10, [6, 18]],
+    [3, 70, 55, 15, [6, 22]],
+    [4, 100, 80, 20, [6, 26]],
+    [5, 134, 108, 26, [6, 30]],
+    [6, 172, 136, 36, [6, 34]]
+  ];
+
+  function generateMatrix(text) {
+    const bytes = new TextEncoder().encode(text);
+    let verCfg = VERSIONS.find(v => bytes.length + 2 <= v[2]) || VERSIONS[VERSIONS.length - 1];
+    const [ver, totalCW, dataCW, ecCW, align] = verCfg;
+    const size = 17 + ver * 4;
+
+    // Bit buffer
+    const bits = [];
+    const pushBits = (val, len) => {
+      for (let i = len - 1; i >= 0; i--) bits.push((val >> i) & 1);
+    };
+    pushBits(0b0100, 4); // Byte mode
+    pushBits(Math.min(bytes.length, dataCW - 2), 8);
+    for (let i = 0; i < Math.min(bytes.length, dataCW - 2); i++) pushBits(bytes[i], 8);
+    pushBits(0, Math.min(4, dataCW * 8 - bits.length));
+    while (bits.length % 8 !== 0) bits.push(0);
+
+    const codewords = new Uint8Array(totalCW);
+    let idx = 0;
+    for (let i = 0; i < bits.length; i += 8) {
+      let b = 0;
+      for (let j = 0; j < 8; j++) b = (b << 1) | bits[i + j];
+      codewords[idx++] = b;
+    }
+    const pads = [0xec, 0x11];
+    let pIdx = 0;
+    while (idx < dataCW) {
+      codewords[idx++] = pads[pIdx++ % 2];
+    }
+    const ec = rsEncode(codewords.slice(0, dataCW), ecCW);
+    codewords.set(ec, dataCW);
+
+    // Module grid: 0 = unset, 1 = light, 2 = dark, +4 = reserved
+    const grid = Array.from({ length: size }, () => new Uint8Array(size));
+    const setMod = (r, c, dark, res = true) => {
+      if (r >= 0 && r < size && c >= 0 && c < size) {
+        grid[r][c] = (dark ? 2 : 1) | (res ? 4 : 0);
+      }
+    };
+
+    // Finder patterns
+    const addFinder = (r0, c0) => {
+      for (let r = -1; r <= 7; r++) {
+        for (let c = -1; c <= 7; c++) {
+          const inBox = r >= 0 && r <= 6 && c >= 0 && c <= 6;
+          const dark = inBox && (r === 0 || r === 6 || c === 0 || c === 6 || (r >= 2 && r <= 4 && c >= 2 && c <= 4));
+          setMod(r0 + r, c0 + c, dark, true);
+        }
+      }
+    };
+    addFinder(0, 0);
+    addFinder(0, size - 7);
+    addFinder(size - 7, 0);
+
+    // Alignment patterns
+    for (let i = 0; i < align.length; i++) {
+      for (let j = 0; j < align.length; j++) {
+        const r = align[i], c = align[j];
+        if (grid[r][c] !== 0) continue;
+        for (let dr = -2; dr <= 2; dr++)
+          for (let dc = -2; dc <= 2; dc++)
+            setMod(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0), true);
+      }
+    }
+
+    // Timing patterns
+    for (let i = 8; i < size - 8; i++) {
+      if (grid[6][i] === 0) setMod(6, i, i % 2 === 0, true);
+      if (grid[i][6] === 0) setMod(i, 6, i % 2 === 0, true);
+    }
+    setMod(size - 8, 8, true, true); // Dark module
+
+    // Reserve format info
+    for (let i = 0; i < 9; i++) {
+      if (grid[8][i] === 0) setMod(8, i, false, true);
+      if (grid[i][8] === 0) setMod(i, 8, false, true);
+    }
+    for (let i = 0; i < 8; i++) {
+      if (grid[8][size - 1 - i] === 0) setMod(8, size - 1 - i, false, true);
+      if (grid[size - 1 - i][8] === 0) setMod(size - 1 - i, 8, false, true);
+    }
+
+    // Place data bits (Mask 0: (r + c) % 2 === 0)
+    const allBits = [];
+    for (const cw of codewords) {
+      for (let b = 7; b >= 0; b--) allBits.push((cw >> b) & 1);
+    }
+    let bitPtr = 0;
+    let up = true;
+    for (let right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (let vert = 0; vert < size; vert++) {
+        const r = up ? (size - 1 - vert) : vert;
+        for (let dx = 0; dx < 2; dx++) {
+          const c = right - dx;
+          if (grid[r][c] === 0) {
+            let bit = bitPtr < allBits.length ? allBits[bitPtr++] : 0;
+            if ((r + c) % 2 === 0) bit ^= 1;
+            setMod(r, c, bit === 1, false);
+          }
+        }
+      }
+      up = !up;
+    }
+
+    // Format info for ECC-L (01) + Mask 0 (000) -> 111011111000100
+    const fmt = 0b111011111000100;
+    for (let i = 0; i < 15; i++) {
+      const dark = ((fmt >> i) & 1) === 1;
+      if (i < 6) setMod(8, i, dark, true);
+      else if (i < 8) setMod(8, i + 1, dark, true);
+      else setMod(8, size - 15 + i, dark, true);
+
+      if (i < 8) setMod(size - 1 - i, 8, dark, true);
+      else if (i < 9) setMod(15 - i, 8, dark, true);
+      else setMod(14 - i, 8, dark, true);
+    }
+
+    return grid.map(row => Array.from(row, v => (v & 2) !== 0));
+  }
+
+  function renderToCanvas(canvas, text) {
+    const matrix = generateMatrix(text);
+    const ctx = canvas.getContext('2d');
+    const quiet = 2;
+    const n = matrix.length + quiet * 2;
+    const scale = Math.floor(canvas.width / n);
+    const offset = Math.floor((canvas.width - scale * n) / 2);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#000000';
+    for (let r = 0; r < matrix.length; r++) {
+      for (let c = 0; c < matrix.length; c++) {
+        if (matrix[r][c]) {
+          ctx.fillRect(offset + (c + quiet) * scale, offset + (r + quiet) * scale, scale, scale);
+        }
+      }
+    }
+  }
+
+  return { renderToCanvas };
+})();
+
+/* ============================================================================
+   2. 8-BIT WEB AUDIO SYNTHESIZER
+   ============================================================================ */
+let audioEnabled = true;
+let audioCtx = null;
+
+function playTone(freq, dur, type = 'square', vol = 0.08, slide = 0) {
+  if (!audioEnabled) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slide) osc.frequency.exponentialRampToValueAtTime(Math.max(40, freq + slide), audioCtx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+const SFX = {
+  shoot: () => playTone(520, 0.09, 'square', 0.07, -340),
+  brick: () => playTone(180, 0.08, 'triangle', 0.09, -90),
+  steel: () => playTone(980, 0.06, 'square', 0.06, 120),
+  boom: () => playTone(110, 0.28, 'sawtooth', 0.13, -75),
+  powerup: () => { playTone(440, 0.08, 'square', 0.08); setTimeout(() => playTone(660, 0.12, 'square', 0.08), 80); },
+  start: () => {
+    [330, 392, 494, 659].forEach((f, i) => setTimeout(() => playTone(f, 0.11, 'square', 0.08), i * 95));
+  }
+};
+
+function toggleAudio() {
+  audioEnabled = !audioEnabled;
+  document.getElementById('audioLabel').textContent = audioEnabled ? 'SFX: ON' : 'SFX: OFF';
+}
+
+/* ============================================================================
+   3. PERSISTENT PROFILE, UPGRADES & 10 BATTLEFIELDS DATA
+   ============================================================================ */
+const TANK_COLORS = [
+  { name: 'GOLD', main: '#f5c842', dark: '#a87d14' },
+  { name: 'EMERALD', main: '#38c958', dark: '#18752d' },
+  { name: 'CYAN', main: '#38d9f5', dark: '#147a8f' },
+  { name: 'CRIMSON', main: '#f04e3e', dark: '#8f1d12' },
+  { name: 'VIOLET', main: '#b967ff', dark: '#66249e' },
+  { name: 'ORANGE', main: '#ff8c38', dark: '#9e470c' },
+  { name: 'PINK', main: '#ff69b4', dark: '#9c2460' },
+  { name: 'SILVER', main: '#d1d5db', dark: '#6b7280' }
+];
+
+const CHASSIS_TYPES = [
+  { id: 'standard', name: 'MK-IV BALANCED', desc: 'All-round speed & armor', spdMul: 1.0, hpBonus: 0, reloadMul: 1.0 },
+  { id: 'scout', name: 'VIPER SCOUT', desc: '+25% Speed, agile turns', spdMul: 1.25, hpBonus: 0, reloadMul: 0.92 },
+  { id: 'heavy', name: 'TITAN HEAVY', desc: '+1 Max HP, slower tread', spdMul: 0.85, hpBonus: 1, reloadMul: 1.05 },
+  { id: 'sniper', name: 'RAIL STRIKER', desc: '+30% Bullet velocity', spdMul: 0.98, hpBonus: 0, reloadMul: 0.88, bSpdMul: 1.3 }
+];
+
+const UPGRADE_DEFS = [
+  { key: 'cannon', name: 'CANNON TIER', desc: 'Lv.3+ Rapid Fire | Lv.5 Steel-Breaker', baseCost: 150 },
+  { key: 'engine', name: 'ENGINE DRIVE', desc: 'Increases tank movement speed', baseCost: 120 },
+  { key: 'reload', name: 'AUTO-LOADER', desc: 'Reduces cooldown between shots', baseCost: 130 },
+  { key: 'armor', name: 'REACTIVE HULL', desc: 'Increases starting HP & spawn shield', baseCost: 160 }
+];
+
+const defaultProfile = {
+  name: 'PLAYER 1',
+  coins: 500,
+  colorIndex: 0,
+  chassis: 'standard',
+  selectedMap: 0,
+  upgrades: { cannon: 1, engine: 1, reload: 1, armor: 1 }
+};
+
+let profile = Object.assign({}, defaultProfile, JSON.parse(localStorage.getItem('tank1990_profile') || '{}'));
+profile.upgrades = Object.assign({}, defaultProfile.upgrades, profile.upgrades || {});
+
+function saveProfile() {
+  localStorage.setItem('tank1990_profile', JSON.stringify(profile));
+  document.getElementById('coinDisplay').textContent = profile.coins;
+  document.getElementById('armoryCoins').textContent = profile.coins;
+  document.getElementById('selectedMapBadge').textContent = (profile.selectedMap + 1) + '/10';
+}
+
+// 15x15 Battlefields: 0=Empty, 1=Brick, 2=Steel, 3=Water, 4=Forest(Conceal), 5=Ice
+const MAPS = [
+  { name: '1. CLASSIC CITADEL', rows: [
+    '000000000000000',
+    '011011010110110',
+    '011011010110110',
+    '011011020110110',
+    '011000000000110',
+    '000011040110000',
+    '220114444411022',
+    '000011040110000',
+    '011000000000110',
+    '011011010110110',
+    '011011010110110',
+    '000000000000000',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '2. IRON FORTRESS', rows: [
+    '000020000020000',
+    '011020111020110',
+    '011000121000110',
+    '000011121110000',
+    '220110000011022',
+    '000110222011000',
+    '044000000000440',
+    '044022010220440',
+    '000000010000000',
+    '011011000110110',
+    '011022010220110',
+    '000000000000000',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '3. TWIN BRIDGES', rows: [
+    '000000000000000',
+    '011044000440110',
+    '011044020440110',
+    '000000000000000',
+    '333300111003333',
+    '333300121003333',
+    '000000000000000',
+    '011022040220110',
+    '011000040000110',
+    '333300111003333',
+    '000000000000000',
+    '011011000110110',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '4. EMERALD AMBUSH', rows: [
+    '000444000444000',
+    '010444010444010',
+    '010000010000010',
+    '000112000211000',
+    '440112040211044',
+    '440000444000044',
+    '000220444022000',
+    '011000000000110',
+    '011044020440110',
+    '000044000440000',
+    '011011010110110',
+    '000000000000000',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '5. GLACIER DRIFT', rows: [
+    '000000000000000',
+    '022055555550220',
+    '011055525550110',
+    '000055555550000',
+    '011000000000110',
+    '011022050220110',
+    '000000555000000',
+    '055501151105550',
+    '055501101105550',
+    '000000000000000',
+    '011022010220110',
+    '000000000000000',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '6. STEEL LABYRINTH', rows: [
+    '000000000000000',
+    '022202202202220',
+    '000001101100000',
+    '020221101122020',
+    '020000000000020',
+    '020220222022020',
+    '000000000000000',
+    '011022040220110',
+    '011000040000110',
+    '020220111022020',
+    '000000000000000',
+    '011011000110110',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '7. SUNKEN CANAL', rows: [
+    '000000000000000',
+    '011033010330110',
+    '011033010330110',
+    '000000000000000',
+    '022011333110220',
+    '000011333110000',
+    '044000000000440',
+    '044011333110440',
+    '000011000110000',
+    '022000020000220',
+    '011011000110110',
+    '000000000000000',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '8. CROSSFIRE PLAZA', rows: [
+    '000000000000000',
+    '011011000110110',
+    '011000020000110',
+    '000022000220000',
+    '011022040220110',
+    '000000444000000',
+    '002044424440200',
+    '000000444000000',
+    '011022040220110',
+    '000022000220000',
+    '011000020000110',
+    '000000000000000',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '9. FROZEN BASIN', rows: [
+    '000000000000000',
+    '011044020440110',
+    '000044000440000',
+    '033055555550330',
+    '033055202550330',
+    '000055000550000',
+    '022055202550220',
+    '000055555550000',
+    '011000000000110',
+    '011022010220110',
+    '000000000000000',
+    '011011000110110',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]},
+  { name: '10. OMEGA CORE', rows: [
+    '000000000000000',
+    '020110222011020',
+    '020110000011020',
+    '000000121000000',
+    '011220121022110',
+    '011000000000110',
+    '000044222440000',
+    '022044000440220',
+    '000000111000000',
+    '011022121220110',
+    '011000000000110',
+    '000000000000000',
+    '000000111000000',
+    '000000101000000',
+    '000000101000000'
+  ]}
+];
+
+/* ============================================================================
+   4. WEBSOCKET CLIENT & ROOM MANAGEMENT (WITH OFFLINE/LOCAL FALLBACK)
+   ============================================================================ */
+let ws = null;
+let wsConnected = false;
+let myClientId = 'local_' + Math.random().toString(36).slice(2, 8);
+let selectedHubMode = 'coop';
+let currentRoom = null;
+let mapReturnToLobby = false;
+
+function connectWebSocket() {
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  if (!location.host) {
+    setNetStatus(false, 'LOCAL / OFFLINE MODE');
+    return;
+  }
+  try {
+    ws = new WebSocket(`${proto}//${location.host}`);
+    ws.onopen = () => {
+      wsConnected = true;
+      setNetStatus(true, 'ONLINE RELAY CONNECTED');
+    };
+    ws.onmessage = (ev) => {
+      let msg;
+      try { msg = JSON.parse(ev.data); } catch { return; }
+      handleServerMessage(msg);
+    };
+    ws.onclose = () => {
+      wsConnected = false;
+      setNetStatus(false, 'LOCAL / OFFLINE MODE');
+      setTimeout(connectWebSocket, 4000);
+    };
+    ws.onerror = () => {
+      wsConnected = false;
+      setNetStatus(false, 'LOCAL / OFFLINE MODE');
+    };
+  } catch (e) {
+    setNetStatus(false, 'LOCAL / OFFLINE MODE');
+  }
+}
+
+function setNetStatus(online, text) {
+  const dot = document.getElementById('netDot');
+  const lbl = document.getElementById('netText');
+  dot.className = 'net-dot' + (online ? ' online' : '');
+  lbl.textContent = text;
+}
+
+function sendNet(payload) {
+  if (ws && ws.readyState === WebSocket.OPEN) {
+    ws.send(JSON.stringify(payload));
+    return true;
+  }
+  return false;
+}
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function handleServerMessage(msg) {
+  switch (msg.type) {
+    case 'welcome':
+      myClientId = msg.clientId;
+      break;
+    case 'room_joined':
+      myClientId = msg.clientId;
+      currentRoom = msg.room;
+      renderLobby();
+      openScreen('screen-lobby');
+      break;
+    case 'room_state':
+      currentRoom = msg.room;
+      renderLobby();
+      break;
+    case 'game_started':
+      currentRoom = msg.room;
+      launchMultiplayerMatch(currentRoom);
+      break;
+    case 'kicked':
+      currentRoom = null;
+      showToast(msg.message || 'Removed from room.');
+      openScreen('screen-title');
+      break;
+    case 'error':
+      showToast(msg.message || 'Room error.');
+      break;
+    case 'state_sync':
+      applyRemoteStateSync(msg);
+      break;
+    case 'game_event':
+      applyRemoteGameEvent(msg);
+      break;
+  }
+}
+
+function openScreen(id, fromLobby = false) {
+  mapReturnToLobby = fromLobby;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (id === 'screen-armory') renderArmory();
+  if (id === 'screen-maps') renderMapsGrid();
+}
+
+function openMpHub(mode) {
+  selectedHubMode = mode;
+  document.getElementById('hubTitle').textContent =
+    mode === 'battle' ? 'MULTIPLAYER BATTLE (2-8P)' : 'MULTIPLAYER ADVENTURE (1-4P)';
+  openScreen('screen-hub');
+}
+
+function createRoom() {
+  profile.name = (document.getElementById('playerNameInput').value || 'PLAYER 1').trim().toUpperCase();
+  saveProfile();
+
+  if (sendNet({
+    type: 'create_room',
+    mode: selectedHubMode,
+    mapIndex: profile.selectedMap,
+    battleGoal: 'survival',
+    name: profile.name,
+    colorIndex: profile.colorIndex,
+    chassis: profile.chassis,
+    upgrades: profile.upgrades
+  })) {
+    return;
+  }
+
+  // Offline / Local room creation fallback
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let code = '';
+  for (let i = 0; i < 4; i++) code += chars[Math.floor(Math.random() * chars.length)];
+  currentRoom = {
+    code,
+    mode: selectedHubMode,
+    maxPlayers: selectedHubMode === 'battle' ? 8 : 4,
+    mapIndex: profile.selectedMap,
+    battleGoal: 'survival',
+    hostId: myClientId,
+    started: false,
+    players: [{
+      id: myClientId,
+      ownerClientId: myClientId,
+      name: profile.name,
+      colorIndex: profile.colorIndex,
+      chassis: profile.chassis,
+      upgrades: Object.assign({}, profile.upgrades),
+      isHost: true,
+      isBot: false,
+      isLocalP2: false
+    }]
+  };
+  renderLobby();
+  openScreen('screen-lobby');
+}
+
+function openJoinScreen() {
+  document.getElementById('joinNameInput').value = profile.name;
+  const wrap = document.getElementById('joinColorSwatches');
+  wrap.innerHTML = '';
+  TANK_COLORS.forEach((c, idx) => {
+    const div = document.createElement('div');
+    div.className = 'swatch' + (profile.colorIndex === idx ? ' selected' : '');
+    div.style.background = c.main;
+    div.title = c.name;
+    div.onclick = () => {
+      profile.colorIndex = idx;
+      saveProfile();
+      openJoinScreen();
+    };
+    wrap.appendChild(div);
+  });
+  openScreen('screen-join');
+}
+
+async function pasteRoomCode() {
+  try {
+    const txt = await navigator.clipboard.readText();
+    const match = txt.match(/room=([A-Za-z0-9]{4})/) || txt.match(/\b([A-Za-z0-9]{4})\b/);
+    if (match) {
+      document.getElementById('joinCodeInput').value = match[1].toUpperCase();
+      showToast('Room code pasted!');
+    }
+  } catch (e) {
+    showToast('Type the 4-letter code manually.');
+  }
+}
+
+function submitJoinRoom() {
+  const code = document.getElementById('joinCodeInput').value.trim().toUpperCase();
+  if (code.length !== 4) {
+    showToast('Enter a valid 4-letter room code.');
+    return;
+  }
+  const jName = (document.getElementById('joinNameInput').value || 'GUEST').trim().toUpperCase();
+  profile.name = jName;
+  document.getElementById('playerNameInput').value = jName;
+  saveProfile();
+
+  if (!wsConnected) {
+    showToast('Offline mode: Only same-device rooms available without server.');
+    return;
+  }
+  sendNet({
+    type: 'join_room',
+    code,
+    name: profile.name,
+    colorIndex: profile.colorIndex,
+    chassis: profile.chassis,
+    upgrades: profile.upgrades
+  });
+}
+
+function leaveRoom() {
+  sendNet({ type: 'leave_room' });
+  currentRoom = null;
+  openScreen('screen-title');
+}
+
+function renderLobby() {
+  if (!currentRoom) return;
+  const isHost = currentRoom.hostId === myClientId;
+  document.getElementById('lobbyModeTitle').textContent =
+    currentRoom.mode === 'battle' ? 'BATTLE ARENA LOBBY (2-8P)' : 'ADVENTURE CO-OP LOBBY (1-4P)';
+  document.getElementById('lobbyCode').textContent = currentRoom.code;
+  document.getElementById('lobbyMapName').textContent = '#' + (currentRoom.mapIndex + 1);
+  document.getElementById('rosterCount').textContent = `${currentRoom.players.length}/${currentRoom.maxPlayers}`;
+
+  const goalSel = document.getElementById('battleGoalSelect');
+  goalSel.style.display = currentRoom.mode === 'battle' ? 'inline-block' : 'none';
+  goalSel.value = currentRoom.battleGoal || 'survival';
+  goalSel.disabled = !isHost;
+
+  document.getElementById('btnSelectLobbyMap').disabled = !isHost;
+  document.getElementById('btnAddBot').disabled = !isHost || currentRoom.players.length >= currentRoom.maxPlayers;
+  const hasMyP2 = currentRoom.players.some(p => p.id === myClientId + '_p2');
+  document.getElementById('btnAddLocalP2').disabled = hasMyP2 || currentRoom.players.length >= currentRoom.maxPlayers;
+
+  const startBtn = document.getElementById('btnStartMatch');
+  startBtn.disabled = !isHost;
+  startBtn.textContent = isHost ? 'START MISSION ->' : 'WAITING FOR HOST TO START...';
+
+  const list = document.getElementById('rosterList');
+  list.innerHTML = '';
+  currentRoom.players.forEach(p => {
+    const col = TANK_COLORS[p.colorIndex % TANK_COLORS.length];
+    const row = document.createElement('div');
+    row.className = 'roster-slot';
+    let badge = '';
+    if (p.isHost) badge = '<span class="tag host">HOST</span>';
+    else if (p.isBot) badge = '<span class="tag bot">BOT</span>';
+    else if (p.isLocalP2) badge = '<span class="tag local">LOCAL P2</span>';
+    else badge = '<span class="tag">ONLINE</span>';
+
+    const canRemove = (isHost && p.id !== myClientId) || (p.id === myClientId + '_p2');
+    row.innerHTML = `
+      <div class="slot-left">
+        <span class="tank-dot" style="background:${col.main}"></span>
+        <strong>${p.name}</strong>
+        ${badge}
+      </div>
+      ${canRemove ? `<button class="retro-btn sm" onclick="removeRosterSlot('${p.id}')">X</button>` : ''}
+    `;
+    list.appendChild(row);
+  });
+}
+
+function addBotSlot() {
+  if (!currentRoom || currentRoom.players.length >= currentRoom.maxPlayers) return;
+  if (sendNet({ type: 'update_lobby', addBot: true })) return;
+
+  const used = new Set(currentRoom.players.map(p => p.colorIndex));
+  let cIdx = 0;
+  for (let i = 0; i < 8; i++) if (!used.has(i)) { cIdx = i; break; }
+  const botNum = currentRoom.players.filter(p => p.isBot).length + 1;
+  currentRoom.players.push({
+    id: 'bot_' + Math.random().toString(36).slice(2, 7),
+    ownerClientId: myClientId,
+    name: 'CPU-' + botNum,
+    colorIndex: cIdx,
+    chassis: ['standard', 'scout', 'heavy', 'sniper'][botNum % 4],
+    upgrades: { cannon: 2, engine: 2, reload: 2, armor: 2 },
+    isHost: false,
+    isBot: true,
+    isLocalP2: false
+  });
+  renderLobby();
+}
+
+function addLocalP2Slot() {
+  if (!currentRoom || currentRoom.players.length >= currentRoom.maxPlayers) return;
+  if (sendNet({ type: 'update_lobby', addLocalP2: true })) return;
+
+  const used = new Set(currentRoom.players.map(p => p.colorIndex));
+  let cIdx = 1;
+  for (let i = 0; i < 8; i++) if (!used.has(i)) { cIdx = i; break; }
+  currentRoom.players.push({
+    id: myClientId + '_p2',
+    ownerClientId: myClientId,
+    name: 'LOCAL P2',
+    colorIndex: cIdx,
+    chassis: 'standard',
+    upgrades: Object.assign({}, profile.upgrades),
+    isHost: false,
+    isBot: false,
+    isLocalP2: true
+  });
+  renderLobby();
+}
+
+function removeRosterSlot(slotId) {
+  if (sendNet({ type: 'update_lobby', removePlayerId: slotId })) return;
+  currentRoom.players = currentRoom.players.filter(p => p.id !== slotId);
+  renderLobby();
+}
+
+function changeBattleGoal() {
+  const val = document.getElementById('battleGoalSelect').value;
+  if (!currentRoom) return;
+  currentRoom.battleGoal = val;
+  sendNet({ type: 'update_lobby', battleGoal: val });
+}
+
+function hostStartMatch() {
+  if (!currentRoom) return;
+  if (currentRoom.mode === 'battle' && currentRoom.players.length < 2) {
+    showToast('Add at least 1 Bot, Local P2, or Friend for Battle Mode!');
+    return;
+  }
+  sendNet({ type: 'start_game' });
+  launchMultiplayerMatch(currentRoom);
+}
+
+/* ============================================================================
+   5. QR CODE SHARING MODAL
+   ============================================================================ */
+function openQrModal(isRoomInvite) {
+  const base = location.href.split('?')[0];
+  let shareUrl = base;
+  if (isRoomInvite && currentRoom) {
+    shareUrl = `${base}?room=${currentRoom.code}&mode=${currentRoom.mode}`;
+    document.getElementById('qrModalTitle').textContent = `ROOM ${currentRoom.code} QR INVITE`;
+  } else {
+    document.getElementById('qrModalTitle').textContent = 'SHARE TANK 1990 QR';
+  }
+  document.getElementById('inviteUrlBox').textContent = shareUrl;
+  QRGen.renderToCanvas(document.getElementById('qrCanvas'), shareUrl);
+  document.getElementById('qrModal').classList.add('open');
+}
+
+function closeQrModal() {
+  document.getElementById('qrModal').classList.remove('open');
+}
+
+async function copyInviteUrl() {
+  const txt = document.getElementById('inviteUrlBox').textContent;
+  try {
+    await navigator.clipboard.writeText(txt);
+    showToast('Invite link copied!');
+  } catch (e) {
+    showToast('Copy the link from the box.');
+  }
+}
+
+/* ============================================================================
+   6. ARMORY & 10 BATTLEFIELDS UI RENDERING
+   ============================================================================ */
+function renderArmory() {
+  document.getElementById('armoryCoins').textContent = profile.coins;
+  const cRow = document.getElementById('chassisRow');
+  cRow.innerHTML = '';
+  CHASSIS_TYPES.forEach(ch => {
+    const card = document.createElement('div');
+    card.className = 'chassis-card' + (profile.chassis === ch.id ? ' selected' : '');
+    card.innerHTML = `<strong style="color:var(--gold)">${ch.name}</strong><div style="color:#aaa;margin-top:4px;">${ch.desc}</div>`;
+    card.onclick = () => {
+      profile.chassis = ch.id;
+      saveProfile();
+      renderArmory();
+    };
+    cRow.appendChild(card);
+  });
+
+  const grid = document.getElementById('armoryGrid');
+  grid.innerHTML = '';
+  UPGRADE_DEFS.forEach(u => {
+    const lv = profile.upgrades[u.key] || 1;
+    const cost = u.baseCost * lv;
+    const card = document.createElement('div');
+    card.className = 'upg-card';
+    let pips = '';
+    for (let i = 1; i <= 5; i++) pips += `<div class="pip ${i <= lv ? 'filled' : ''}"></div>`;
+    card.innerHTML = `
+      <div style="display:flex;justify-content:space-between;font-size:12px;">
+        <strong style="color:var(--cyan)">${u.name}</strong>
+        <span>LV.${lv}/5</span>
+      </div>
+      <div class="upg-pips">${pips}</div>
+      <div style="font-size:11px;color:#aaa;">${u.desc}</div>
+      <button class="retro-btn sm ${lv < 5 ? 'green' : ''}" ${lv >= 5 || profile.coins < cost ? 'disabled' : ''}>
+        ${lv >= 5 ? 'MAXED OUT' : `UPGRADE (${cost} COINS)`}
+      </button>
+    `;
+    card.querySelector('button').onclick = () => {
+      if (lv < 5 && profile.coins >= cost) {
+        profile.coins -= cost;
+        profile.upgrades[u.key] = lv + 1;
+        SFX.powerup();
+        saveProfile();
+        renderArmory();
+      }
+    };
+    grid.appendChild(card);
+  });
+}
+
+function renderMapsGrid() {
+  const grid = document.getElementById('mapsGrid');
+  grid.innerHTML = '';
+  const activeIdx = (mapReturnToLobby && currentRoom) ? currentRoom.mapIndex : profile.selectedMap;
+
+  MAPS.forEach((m, idx) => {
+    const card = document.createElement('div');
+    card.className = 'map-card' + (activeIdx === idx ? ' selected' : '');
+    const c = document.createElement('canvas');
+    c.width = 90; c.height = 90;
+    const ctx = c.getContext('2d');
+    const s = 6;
+    for (let r = 0; r < 15; r++) {
+      for (let col = 0; col < 15; col++) {
+        const v = m.rows[r][col];
+        if (v === '1') ctx.fillStyle = '#c84c0c';
+        else if (v === '2') ctx.fillStyle = '#bcbcbc';
+        else if (v === '3') ctx.fillStyle = '#2458d3';
+        else if (v === '4') ctx.fillStyle = '#28a832';
+        else if (v === '5') ctx.fillStyle = '#9be8ff';
+        else ctx.fillStyle = '#000000';
+        ctx.fillRect(col * s, r * s, s, s);
+      }
+    }
+    ctx.fillStyle = '#f5c842';
+    ctx.fillRect(7 * s, 14 * s, s, s);
+    card.appendChild(c);
+    const lbl = document.createElement('div');
+    lbl.textContent = m.name;
+    card.appendChild(lbl);
+    card.onclick = () => {
+      if (mapReturnToLobby && currentRoom) {
+        currentRoom.mapIndex = idx;
+        sendNet({ type: 'update_lobby', mapIndex: idx });
+        renderLobby();
+      } else {
+        profile.selectedMap = idx;
+        saveProfile();
+      }
+      renderMapsGrid();
+    };
+    grid.appendChild(card);
+  });
+}
+
+function closeMapSelector() {
+  openScreen(mapReturnToLobby ? 'screen-lobby' : 'screen-title');
+}
+
+/* ============================================================================
+   7. RETRO SQUARE-FIELD GAME ENGINE (15x15 GRID, 8x8 SUB-BRICKS, CO-OP & PVP)
+   ============================================================================ */
+const TILE = 32; // 15 * 32 = 480px
+const SUB = 8;   // 4x4 sub-blocks per tile for authentic brick chipping
+let gameState = null;
+let animId = null;
+let lastTime = 0;
+let syncTimer = 0;
+
+const keys = {};
+window.addEventListener('keydown', e => {
+  keys[e.code] = true;
+  if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) {
+    if (document.getElementById('screen-game').classList.contains('active')) e.preventDefault();
+  }
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+// Touch controls
+document.querySelectorAll('.t-btn').forEach(btn => {
+  const dir = Number(btn.dataset.dir);
+  const setDir = (on) => {
+    if (!gameState) return;
+    gameState.touchDir = on ? dir : (gameState.touchDir === dir ? null : gameState.touchDir);
+  };
+  btn.addEventListener('touchstart', e => { e.preventDefault(); setDir(true); });
+  btn.addEventListener('touchend', e => { e.preventDefault(); setDir(false); });
+});
+const fireBtn = document.getElementById('touchFireBtn');
+fireBtn.addEventListener('touchstart', e => { e.preventDefault(); if (gameState) gameState.touchFire = true; });
+fireBtn.addEventListener('touchend', e => { e.preventDefault(); if (gameState) gameState.touchFire = false; });
+
+function buildTerrainGrid(mapIdx, isBattle) {
+  const template = MAPS[mapIdx % MAPS.length].rows;
+  // 60x60 sub-grid (each tile is 4x4 sub-cells)
+  const sub = Array.from({ length: 60 }, () => new Uint8Array(60));
+  for (let r = 0; r < 15; r++) {
+    for (let c = 0; c < 15; c++) {
+      let val = Number(template[r][c]);
+      // Clear bottom eagle fortress in PvP battle mode
+      if (isBattle && r >= 12 && c >= 5 && c <= 9) val = 0;
+      for (let sr = 0; sr < 4; sr++) {
+        for (let sc = 0; sc < 4; sc++) {
+          sub[r * 4 + sr][c * 4 + sc] = val;
+        }
+      }
+    }
+  }
+  return sub;
+}
+
+const COOP_SPAWNS = [
+  { x: 4 * TILE, y: 14 * TILE },
+  { x: 10 * TILE, y: 14 * TILE },
+  { x: 2 * TILE, y: 14 * TILE },
+  { x: 12 * TILE, y: 14 * TILE }
+];
+
+const PVP_SPAWNS = [
+  { x: 0, y: 0 }, { x: 14 * TILE, y: 0 },
+  { x: 0, y: 14 * TILE }, { x: 14 * TILE, y: 14 * TILE },
+  { x: 7 * TILE, y: 0 }, { x: 7 * TILE, y: 14 * TILE },
+  { x: 0, y: 7 * TILE }, { x: 14 * TILE, y: 7 * TILE }
+];
+
+function startSinglePlayer() {
+  profile.name = (document.getElementById('playerNameInput').value || 'PLAYER 1').trim().toUpperCase();
+  saveProfile();
+  currentRoom = null;
+  initMatch({
+    mode: 'solo',
+    mapIndex: profile.selectedMap,
+    stage: 1,
+    battleGoal: 'survival',
+    isHost: true,
+    players: [{
+      id: myClientId,
+      ownerClientId: myClientId,
+      name: profile.name,
+      colorIndex: profile.colorIndex,
+      chassis: profile.chassis,
+      upgrades: Object.assign({}, profile.upgrades),
+      isBot: false,
+      isLocalP2: false
+    }]
+  });
+}
+
+function launchMultiplayerMatch(room) {
+  initMatch({
+    mode: room.mode,
+    mapIndex: room.mapIndex,
+    stage: 1,
+    battleGoal: room.battleGoal || 'survival',
+    isHost: room.hostId === myClientId,
+    players: room.players
+  });
+}
+
+function initMatch(cfg) {
+  const isBattle = cfg.mode === 'battle';
+  const spawns = isBattle ? PVP_SPAWNS : COOP_SPAWNS;
+
+  const tanks = cfg.players.map((p, idx) => {
+    const sp = spawns[idx % spawns.length];
+    const ch = CHASSIS_TYPES.find(c => c.id === p.chassis) || CHASSIS_TYPES[0];
+    const upg = p.upgrades || { cannon: 1, engine: 1, reload: 1, armor: 1 };
+    const maxHp = 1 + Math.floor((upg.armor - 1) / 2) + ch.hpBonus;
+    return {
+      id: p.id,
+      ownerClientId: p.ownerClientId,
+      name: p.name,
+      colorIndex: p.colorIndex,
+      isPlayer: true,
+      isBot: !!p.isBot,
+      isLocalP2: !!p.isLocalP2,
+      isRemote: p.ownerClientId !== myClientId,
+      x: sp.x, y: sp.y,
+      tx: sp.x, ty: sp.y,
+      dir: isBattle ? (idx % 2 === 0 ? 2 : 0) : 0,
+      hp: maxHp,
+      maxHp,
+      lives: isBattle ? (cfg.battleGoal === 'deathmatch' ? 99 : 1) : 3,
+      kills: 0,
+      shield: 3.0,
+      cooldown: 0,
+      speed: (92 + (upg.engine - 1) * 14) * ch.spdMul,
+      reloadTime: Math.max(0.18, (0.48 - (upg.reload - 1) * 0.06) * ch.reloadMul),
+      bulletSpeed: (260 + (upg.cannon - 1) * 28) * (ch.bSpdMul || 1),
+      cannonLv: upg.cannon,
+      treadFrame: 0,
+      aiTimer: 0,
+      respawnPos: { x: sp.x, y: sp.y }
+    };
+  });
+
+  const enemyQueue = [];
+  if (!isBattle) {
+    const totalEnemies = 10 + cfg.stage * 2;
+    for (let i = 0; i < totalEnemies; i++) {
+      const types = ['scout', 'fast', 'rapid', 'heavy'];
+      enemyQueue.push(types[(i + cfg.stage) % types.length]);
+    }
+  }
+
+  gameState = {
+    mode: cfg.mode,
+    mapIndex: cfg.mapIndex,
+    stage: cfg.stage,
+    battleGoal: cfg.battleGoal,
+    isHost: cfg.isHost,
+    sub: buildTerrainGrid(cfg.mapIndex, isBattle),
+    eagleAlive: !isBattle,
+    tanks,
+    enemies: [],
+    enemyQueue,
+    enemySpawnTimer: 1.0,
+    bullets: [],
+    explosions: [],
+    powerups: [],
+    freezeTimer: 0,
+    score: 0,
+    ended: false,
+    touchDir: null,
+    touchFire: false
+  };
+
+  document.getElementById('hudModeLabel').textContent = isBattle ? 'PLAYERS' : 'ENEMIES';
+  document.getElementById('hudStage').textContent = isBattle ? (cfg.mapIndex + 1) : cfg.stage;
+  openScreen('screen-game');
+  SFX.start();
+  updateHud();
+
+  cancelAnimationFrame(animId);
+  lastTime = performance.now();
+  animId = requestAnimationFrame(gameLoop);
+}
+
+function updateHud() {
+  if (!gameState) return;
+  const box = document.getElementById('enemyIcons');
+  box.innerHTML = '';
+  if (gameState.mode === 'battle') {
+    gameState.tanks.forEach(t => {
+      if (t.hp > 0 || t.lives > 0) {
+        const d = document.createElement('div');
+        d.className = 'e-icon';
+        d.style.background = TANK_COLORS[t.colorIndex % TANK_COLORS.length].main;
+        box.appendChild(d);
+      }
+    });
+  } else {
+    const rem = gameState.enemyQueue.length + gameState.enemies.length;
+    for (let i = 0; i < Math.min(20, rem); i++) {
+      const d = document.createElement('div');
+      d.className = 'e-icon';
+      box.appendChild(d);
+    }
+  }
+  const me = gameState.tanks.find(t => t.id === myClientId) || gameState.tanks[0];
+  document.getElementById('hudLives').textContent = me ? Math.max(0, me.lives) : 0;
+  document.getElementById('hudScore').textContent = gameState.score;
+}
+
+function canMoveTo(x, y, selfTank) {
+  if (x < 0 || y < 0 || x > 480 - 28 || y > 480 - 28) return false;
+  const x0 = Math.floor((x + 2) / SUB);
+  const y0 = Math.floor((y + 2) / SUB);
+  const x1 = Math.floor((x + 25) / SUB);
+  const y1 = Math.floor((y + 25) / SUB);
+
+  for (let r = y0; r <= y1; r++) {
+    for (let c = x0; c <= x1; c++) {
+      const cell = gameState.sub[r]?.[c] || 0;
+      if (cell === 1 || cell === 2 || cell === 3) return false;
+    }
+  }
+  // Eagle base collision
+  if (gameState.eagleAlive && x < 8 * TILE && x + 28 > 7 * TILE && y < 15 * TILE && y + 28 > 14 * TILE) {
+    return false;
+  }
+  // Tank-to-tank collision
+  const all = [...gameState.tanks, ...gameState.enemies];
+  for (const other of all) {
+    if (other === selfTank || other.hp <= 0) continue;
+    if (Math.abs(x - other.x) < 25 && Math.abs(y - other.y) < 25) return false;
+  }
+  return true;
+}
+
+function moveTankWithAssist(t, dir, dt) {
+  t.dir = dir;
+  const vx = dir === 1 ? 1 : (dir === 3 ? -1 : 0);
+  const vy = dir === 2 ? 1 : (dir === 0 ? -1 : 0);
+  const step = t.speed * dt;
+  const nx = t.x + vx * step;
+  const ny = t.y + vy * step;
+
+  if (canMoveTo(nx, ny, t)) {
+    t.x = nx; t.y = ny;
+    t.treadFrame += dt * 14;
+    return true;
+  }
+  // Corner grid-snap assist so tanks smoothly slide around brick corners
+  if (vx !== 0) {
+    const snapY = Math.round(t.y / 16) * 16;
+    if (Math.abs(snapY - t.y) <= 10 && canMoveTo(nx, snapY, t)) {
+      t.x = nx; t.y = snapY;
+      t.treadFrame += dt * 14;
+      return true;
+    }
+  } else if (vy !== 0) {
+    const snapX = Math.round(t.x / 16) * 16;
+    if (Math.abs(snapX - t.x) <= 10 && canMoveTo(snapX, ny, t)) {
+      t.x = snapX; t.y = ny;
+      t.treadFrame += dt * 14;
+      return true;
+    }
+  }
+  return false;
+}
+
+function fireBullet(tank, broadcast = true) {
+  if (tank.cooldown > 0 || tank.hp <= 0) return;
+  tank.cooldown = tank.reloadTime;
+  const cx = tank.x + 14;
+  const cy = tank.y + 14;
+  const off = 16;
+  const dx = tank.dir === 1 ? 1 : (tank.dir === 3 ? -1 : 0);
+  const dy = tank.dir === 2 ? 1 : (tank.dir === 0 ? -1 : 0);
+
+  const b = {
+    ownerId: tank.id,
+    isEnemy: !tank.isPlayer,
+    x: cx + dx * off,
+    y: cy + dy * off,
+    dx, dy,
+    speed: tank.bulletSpeed || 250,
+    power: (tank.cannonLv || 1) >= 5 ? 2 : 1
+  };
+  gameState.bullets.push(b);
+  if (tank.isPlayer && !tank.isRemote) SFX.shoot();
+
+  if (broadcast && currentRoom) {
+    sendNet({
+      type: 'game_event',
+      ev: 'fire',
+      bullet: b
+    });
+  }
+}
+
+function spawnExplosion(x, y, big = false) {
+  gameState.explosions.push({ x, y, timer: big ? 0.42 : 0.22, max: big ? 0.42 : 0.22, big });
+}
+
+function updateAiTank(t, dt) {
+  t.aiTimer -= dt;
+  if (t.aiTimer <= 0) {
+    t.aiTimer = 0.6 + Math.random() * 1.1;
+    // Target either Eagle base, nearest enemy, or nearest player
+    let targetX = 7 * TILE, targetY = 14 * TILE;
+    if (t.isPlayer || gameState.mode === 'battle') {
+      const targets = gameState.mode === 'battle'
+        ? gameState.tanks.filter(o => o !== t && o.hp > 0)
+        : gameState.enemies.filter(o => o.hp > 0);
+      if (targets.length > 0) {
+        const pick = targets[Math.floor(Math.random() * targets.length)];
+        targetX = pick.x; targetY = pick.y;
+      }
+    } else if (Math.random() < 0.45) {
+      const aliveP = gameState.tanks.filter(p => p.hp > 0);
+      if (aliveP.length > 0) {
+        const p = aliveP[Math.floor(Math.random() * aliveP.length)];
+        targetX = p.x; targetY = p.y;
+      }
+    }
+    const dx = targetX - t.x;
+    const dy = targetY - t.y;
+    if (Math.abs(dx) > Math.abs(dy)) t.dir = dx > 0 ? 1 : 3;
+    else t.dir = dy > 0 ? 2 : 0;
+  }
+
+  if (!moveTankWithAssist(t, t.dir, dt)) {
+    t.dir = Math.floor(Math.random() * 4);
+  }
+  if (Math.random() < dt * 2.4) {
+    fireBullet(t, gameState.isHost);
+  }
+}
+
+function gameLoop(now) {
+  const dt = Math.min(0.05, (now - lastTime) / 1000);
+  lastTime = now;
+  if (!gameState || gameState.ended) return;
+
+  updateGame(dt);
+  renderGame();
+
+  // 25Hz Network state sync
+  if (currentRoom && wsConnected) {
+    syncTimer += dt;
+    if (syncTimer >= 0.04) {
+      syncTimer = 0;
+      broadcastStateSync();
+    }
+  }
+
+  animId = requestAnimationFrame(gameLoop);
+}
+
+function updateGame(dt) {
+  if (gameState.freezeTimer > 0) gameState.freezeTimer -= dt;
+
+  // 1. Update Player Tanks
+  for (const t of gameState.tanks) {
+    if (t.hp <= 0) continue;
+    if (t.shield > 0) t.shield -= dt;
+    if (t.cooldown > 0) t.cooldown -= dt;
+
+    if (t.isRemote) {
+      // Smooth interpolation for remote online teammates/opponents
+      t.x += (t.tx - t.x) * Math.min(1, dt * 16);
+      t.y += (t.ty - t.y) * Math.min(1, dt * 16);
+      continue;
+    }
+
+    if (t.isBot) {
+      if (gameState.isHost) updateAiTank(t, dt);
+      continue;
+    }
+
+    // Local P1 vs Local P2 controls
+    let moveDir = null;
+    let wantFire = false;
+    if (!t.isLocalP2) {
+      if (keys['KeyW'] || keys['ArrowUp'] || gameState.touchDir === 0) moveDir = 0;
+      else if (keys['KeyD'] || keys['ArrowRight'] || gameState.touchDir === 1) moveDir = 1;
+      else if (keys['KeyS'] || keys['ArrowDown'] || gameState.touchDir === 2) moveDir = 2;
+      else if (keys['KeyA'] || keys['ArrowLeft'] || gameState.touchDir === 3) moveDir = 3;
+      wantFire = keys['Space'] || gameState.touchFire;
+    } else {
+      if (keys['KeyI']) moveDir = 0;
+      else if (keys['KeyL']) moveDir = 1;
+      else if (keys['KeyK']) moveDir = 2;
+      else if (keys['KeyJ']) moveDir = 3;
+      wantFire = keys['Enter'];
+    }
+
+    if (moveDir !== null) moveTankWithAssist(t, moveDir, dt);
+    if (wantFire) fireBullet(t, true);
+  }
+
+  // 2. Host spawns & updates Co-op Enemies
+  if (gameState.mode !== 'battle' && gameState.isHost) {
+    if (gameState.enemyQueue.length > 0 && gameState.enemies.length < 4) {
+      gameState.enemySpawnTimer -= dt;
+      if (gameState.enemySpawnTimer <= 0) {
+        gameState.enemySpawnTimer = 2.6;
+        const type = gameState.enemyQueue.shift();
+        const spawnCols = [0, 7 * TILE, 14 * TILE];
+        const sx = spawnCols[Math.floor(Math.random() * spawnCols.length)];
+        const stats = {
+          scout: { hp: 1, spd: 82, bSpd: 220, color: 7 },
+          fast: { hp: 1, spd: 122, bSpd: 260, color: 5 },
+          rapid: { hp: 2, spd: 95, bSpd: 310, color: 4 },
+          heavy: { hp: 4, spd: 68, bSpd: 240, color: 3 }
+        }[type];
+        const enemy = {
+          id: 'en_' + Math.random().toString(36).slice(2, 8),
+          type,
+          isPlayer: false,
+          x: sx, y: 0, tx: sx, ty: 0,
+          dir: 2,
+          hp: stats.hp,
+          maxHp: stats.hp,
+          speed: stats.spd,
+          reloadTime: 0.75,
+          cooldown: 0.5,
+          bulletSpeed: stats.bSpd,
+          colorIndex: stats.color,
+          bonus: Math.random() < 0.25,
+          treadFrame: 0,
+          aiTimer: 0.5
+        };
+        gameState.enemies.push(enemy);
+        updateHud();
+      }
+    }
+
+    for (const en of gameState.enemies) {
+      if (en.hp <= 0) continue;
+      if (en.cooldown > 0) en.cooldown -= dt;
+      if (gameState.freezeTimer <= 0) updateAiTank(en, dt);
+    }
+  } else if (gameState.mode !== 'battle') {
+    for (const en of gameState.enemies) {
+      en.x += (en.tx - en.x) * Math.min(1, dt * 14);
+      en.y += (en.ty - en.y) * Math.min(1, dt * 14);
+    }
+  }
+
+  // 3. Update Bullets & Collisions
+  for (let i = gameState.bullets.length - 1; i >= 0; i--) {
+    const b = gameState.bullets[i];
+    b.x += b.dx * b.speed * dt;
+    b.y += b.dy * b.speed * dt;
+
+    if (b.x < 0 || b.y < 0 || b.x > 480 || b.y > 480) {
+      gameState.bullets.splice(i, 1);
+      continue;
+    }
+
+    // Terrain hit (sub-grid)
+    const sc = Math.floor(b.x / SUB);
+    const sr = Math.floor(b.y / SUB);
+    const cell = gameState.sub[sr]?.[sc] || 0;
+    if (cell === 1 || cell === 2) {
+      if (cell === 1 || b.power >= 2) {
+        // Destroy a 2-sub-cell strip perpendicular to bullet direction
+        for (let d = -1; d <= 1; d++) {
+          const rr = sr + (b.dx !== 0 ? d : 0);
+          const cc = sc + (b.dy !== 0 ? d : 0);
+          if (gameState.sub[rr] && (gameState.sub[rr][cc] === 1 || (gameState.sub[rr][cc] === 2 && b.power >= 2))) {
+            gameState.sub[rr][cc] = 0;
+          }
+        }
+        SFX.brick();
+      } else {
+        SFX.steel();
+      }
+      spawnExplosion(b.x, b.y, false);
+      gameState.bullets.splice(i, 1);
+      continue;
+    }
+
+    // Eagle base hit
+    if (gameState.eagleAlive && b.x >= 7 * TILE && b.x <= 8 * TILE && b.y >= 14 * TILE) {
+      gameState.eagleAlive = false;
+      SFX.boom();
+      spawnExplosion(7.5 * TILE, 14.5 * TILE, true);
+      gameState.bullets.splice(i, 1);
+      endMatch(false, 'THE EAGLE BASE WAS DESTROYED!');
+      return;
+    }
+
+    // Tank hit detection
+    let hit = false;
+    if (b.isEnemy) {
+      for (const p of gameState.tanks) {
+        if (p.hp <= 0) continue;
+        if (b.x >= p.x && b.x <= p.x + 28 && b.y >= p.y && b.y <= p.y + 28) {
+          hit = true;
+          if (p.shield <= 0) {
+            p.hp -= 1;
+            SFX.boom();
+            spawnExplosion(p.x + 14, p.y + 14, p.hp <= 0);
+            if (p.hp <= 0) handleTankDestroyed(p, null);
+          }
+          break;
+        }
+      }
+    } else {
+      // Player bullet hits enemy (Co-op) or rival player (Battle)
+      if (gameState.mode !== 'battle') {
+        for (let ei = gameState.enemies.length - 1; ei >= 0; ei--) {
+          const en = gameState.enemies[ei];
+          if (b.x >= en.x && b.x <= en.x + 28 && b.y >= en.y && b.y <= en.y + 28) {
+            hit = true;
+            en.hp -= b.power;
+            spawnExplosion(en.x + 14, en.y + 14, en.hp <= 0);
+            if (en.hp <= 0) {
+              SFX.boom();
+              gameState.enemies.splice(ei, 1);
+              gameState.score += 100;
+              profile.coins += 15;
+              saveProfile();
+              if (en.bonus) spawnPowerup();
+              updateHud();
+            } else {
+              SFX.steel();
+            }
+            break;
+          }
+        }
+      } else {
+        for (const p of gameState.tanks) {
+          if (p.hp <= 0 || p.id === b.ownerId) continue;
+          if (b.x >= p.x && b.x <= p.x + 28 && b.y >= p.y && b.y <= p.y + 28) {
+            hit = true;
+            if (p.shield <= 0) {
+              p.hp -= b.power;
+              SFX.boom();
+              spawnExplosion(p.x + 14, p.y + 14, p.hp <= 0);
+              if (p.hp <= 0) handleTankDestroyed(p, b.ownerId);
+            }
+            break;
+          }
+        }
+      }
+    }
+
+    if (hit) {
+      gameState.bullets.splice(i, 1);
+    }
+  }
+
+  // 4. Powerups pickup
+  for (let i = gameState.powerups.length - 1; i >= 0; i--) {
+    const pu = gameState.powerups[i];
+    pu.timer -= dt;
+    if (pu.timer <= 0) { gameState.powerups.splice(i, 1); continue; }
+    for (const p of gameState.tanks) {
+      if (p.hp <= 0) continue;
+      if (Math.abs(p.x - pu.x) < 26 && Math.abs(p.y - pu.y) < 26) {
+        SFX.powerup();
+        if (pu.kind === 'shield') p.shield = 8.0;
+        else if (pu.kind === 'star') { p.cannonLv = Math.min(5, p.cannonLv + 1); p.bulletSpeed += 25; }
+        else if (pu.kind === 'bomb') {
+          gameState.enemies.forEach(e => spawnExplosion(e.x + 14, e.y + 14, true));
+          gameState.enemies = [];
+          updateHud();
+        } else if (pu.kind === 'clock') gameState.freezeTimer = 7.0;
+        else if (pu.kind === 'heal') p.hp = p.maxHp;
+        gameState.score += 250;
+        gameState.powerups.splice(i, 1);
+        updateHud();
+        break;
+      }
+    }
+  }
+
+  // 5. Explosions
+  for (let i = gameState.explosions.length - 1; i >= 0; i--) {
+    gameState.explosions[i].timer -= dt;
+    if (gameState.explosions[i].timer <= 0) gameState.explosions.splice(i, 1);
+  }
+
+  // 6. Victory / Defeat checks
+  if (gameState.mode !== 'battle') {
+    if (gameState.isHost && gameState.enemyQueue.length === 0 && gameState.enemies.length === 0) {
+      const reward = 100 + gameState.stage * 25;
+      profile.coins += reward;
+      saveProfile();
+      endMatch(true, `STAGE ${gameState.stage} CLEARED! +${reward} COINS EARNED!`);
+    }
+  } else if (gameState.isHost) {
+    const alive = gameState.tanks.filter(t => t.hp > 0 || t.lives > 0);
+    if (gameState.battleGoal === 'survival' && alive.length <= 1) {
+      const winner = alive[0];
+      profile.coins += 120;
+      saveProfile();
+      endMatch(true, `${winner ? winner.name : 'DRAW'} WINS BATTLE ROYALE! +120 COINS`);
+    }
+  }
+}
+
+function handleTankDestroyed(victim, killerId) {
+  victim.lives -= 1;
+  if (killerId) {
+    const killer = gameState.tanks.find(t => t.id === killerId);
+    if (killer) {
+      killer.kills += 1;
+      if (gameState.mode === 'battle' && gameState.battleGoal === 'deathmatch' && killer.kills >= 10) {
+        profile.coins += 150;
+        saveProfile();
+        endMatch(true, `${killer.name} REACHED 10 KILLS! VICTORY!`);
+        return;
+      }
+    }
+  }
+  if (victim.lives > 0) {
+    victim.hp = victim.maxHp;
+    victim.x = victim.respawnPos.x;
+    victim.y = victim.respawnPos.y;
+    victim.tx = victim.x;
+    victim.ty = victim.y;
+    victim.shield = 3.0;
+  } else {
+    const anyHumanAlive = gameState.tanks.some(t => t.hp > 0 || t.lives > 0);
+    if (!anyHumanAlive && gameState.mode !== 'battle') {
+      endMatch(false, 'ALL SQUAD TANKS DESTROYED!');
+    }
+  }
+  updateHud();
+}
+
+function spawnPowerup() {
+  const kinds = ['shield', 'star', 'bomb', 'clock', 'heal'];
+  gameState.powerups.push({
+    kind: kinds[Math.floor(Math.random() * kinds.length)],
+    x: (2 + Math.floor(Math.random() * 11)) * TILE,
+    y: (2 + Math.floor(Math.random() * 10)) * TILE,
+    timer: 12.0
+  });
+}
+
+function endMatch(victory, message) {
+  if (gameState.ended) return;
+  gameState.ended = true;
+  document.getElementById('resultTitle').textContent = victory ? 'VICTORY!' : 'GAME OVER';
+  document.getElementById('resultTitle').style.color = victory ? 'var(--gold)' : 'var(--red)';
+  document.getElementById('resultSub').textContent = message;
+  document.getElementById('resultModal').classList.add('open');
+
+  if (gameState.isHost && currentRoom) {
+    sendNet({ type: 'game_event', ev: 'match_end', victory, message });
+  }
+}
+
+function handleResultAction() {
+  document.getElementById('resultModal').classList.remove('open');
+  if (currentRoom) {
+    if (currentRoom.hostId === myClientId) sendNet({ type: 'return_lobby' });
+    renderLobby();
+    openScreen('screen-lobby');
+  } else {
+    if (document.getElementById('resultTitle').textContent === 'VICTORY!') {
+      initMatch({
+        mode: 'solo',
+        mapIndex: (gameState.mapIndex + 1) % MAPS.length,
+        stage: gameState.stage + 1,
+        battleGoal: 'survival',
+        isHost: true,
+        players: [{
+          id: myClientId,
+          ownerClientId: myClientId,
+          name: profile.name,
+          colorIndex: profile.colorIndex,
+          chassis: profile.chassis,
+          upgrades: Object.assign({}, profile.upgrades),
+          isBot: false,
+          isLocalP2: false
+        }]
+      });
+    } else {
+      openScreen('screen-title');
+    }
+  }
+}
+
+function quitMatch() {
+  if (gameState) gameState.ended = true;
+  cancelAnimationFrame(animId);
+  if (currentRoom) {
+    renderLobby();
+    openScreen('screen-lobby');
+  } else {
+    openScreen('screen-title');
+  }
+}
+
+/* ============================================================================
+   8. NETWORK STATE SYNC & EVENT HANDLERS
+   ============================================================================ */
+function broadcastStateSync() {
+  if (!gameState) return;
+  const myTanks = gameState.tanks
+    .filter(t => t.ownerClientId === myClientId && (!t.isBot || gameState.isHost))
+    .map(t => ({ id: t.id, x: t.x, y: t.y, dir: t.dir, hp: t.hp, shield: t.shield }));
+
+  const payload = { type: 'state_sync', tanks: myTanks };
+  if (gameState.isHost) {
+    payload.enemies = gameState.enemies.map(e => ({
+      id: e.id, type: e.type, x: e.x, y: e.y, dir: e.dir, hp: e.hp, colorIndex: e.colorIndex, bonus: e.bonus
+    }));
+    payload.queueLen = gameState.enemyQueue.length;
+  }
+  sendNet(payload);
+}
+
+function applyRemoteStateSync(msg) {
+  if (!gameState) return;
+  if (Array.isArray(msg.tanks)) {
+    for (const rt of msg.tanks) {
+      const local = gameState.tanks.find(t => t.id === rt.id);
+      if (local && local.isRemote) {
+        local.tx = rt.x;
+        local.ty = rt.y;
+        local.dir = rt.dir;
+        local.hp = rt.hp;
+        local.shield = rt.shield;
+      }
+    }
+  }
+  if (!gameState.isHost && Array.isArray(msg.enemies)) {
+    const nextEnemies = [];
+    for (const re of msg.enemies) {
+      let existing = gameState.enemies.find(e => e.id === re.id);
+      if (!existing) {
+        existing = Object.assign({ tx: re.x, ty: re.y, treadFrame: 0 }, re);
+      } else {
+        existing.tx = re.x;
+        existing.ty = re.y;
+        existing.dir = re.dir;
+        existing.hp = re.hp;
+      }
+      nextEnemies.push(existing);
+    }
+    gameState.enemies = nextEnemies;
+    updateHud();
+  }
+}
+
+function applyRemoteGameEvent(msg) {
+  if (!gameState) return;
+  if (msg.ev === 'fire' && msg.bullet) {
+    gameState.bullets.push(msg.bullet);
+  } else if (msg.ev === 'match_end') {
+    endMatch(msg.victory, msg.message);
+  }
+}
+
+/* ============================================================================
+   9. RETRO PIXEL-ART RENDERER
+   ============================================================================ */
+function drawTankSprite(ctx, t) {
+  if (t.hp <= 0) return;
+  const col = TANK_COLORS[t.colorIndex % TANK_COLORS.length];
+  ctx.save();
+  ctx.translate(Math.round(t.x + 14), Math.round(t.y + 14));
+  ctx.rotate((t.dir * Math.PI) / 2);
+
+  // Treads
+  ctx.fillStyle = '#333';
+  ctx.fillRect(-13, -12, 5, 24);
+  ctx.fillRect(8, -12, 5, 24);
+  ctx.fillStyle = '#777';
+  const offset = Math.floor(t.treadFrame) % 2 === 0 ? 0 : 3;
+  for (let y = -10 + offset; y < 11; y += 6) {
+    ctx.fillRect(-13, y, 5, 2);
+    ctx.fillRect(8, y, 5, 2);
+  }
+
+  // Hull
+  ctx.fillStyle = col.dark;
+  ctx.fillRect(-9, -10, 18, 20);
+  ctx.fillStyle = col.main;
+  ctx.fillRect(-7, -8, 14, 16);
+
+  // Turret & Barrel
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(-2, -14, 4, 12);
+  ctx.fillStyle = col.dark;
+  ctx.fillRect(-4, -4, 8, 8);
+
+  ctx.restore();
+
+  // Shield ring
+  if (t.shield > 0) {
+    ctx.strokeStyle = Math.floor(performance.now() / 80) % 2 === 0 ? '#38d9f5' : '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(t.x - 1, t.y - 1, 30, 30);
+  }
+
+  // Callsign tag for multiplayer
+  if (t.isPlayer && gameState.tanks.length > 1) {
+    ctx.fillStyle = '#fff';
+    ctx.font = 'bold 9px Courier New';
+    ctx.textAlign = 'center';
+    ctx.fillText(t.name.slice(0, 8), t.x + 14, t.y - 3);
+  }
+}
+
+function renderGame() {
+  const canvas = document.getElementById('gameCanvas');
+  const ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(0, 0, 480, 480);
+
+  const waveShift = Math.floor(performance.now() / 300) % 2;
+
+  // Base layer tiles (Water, Ice, Brick, Steel)
+  for (let r = 0; r < 60; r++) {
+    for (let c = 0; c < 60; c++) {
+      const v = gameState.sub[r][c];
+      if (v === 0 || v === 4) continue;
+      const px = c * SUB, py = r * SUB;
+      if (v === 1) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#c84c0c' : '#a83804';
+        ctx.fillRect(px, py, SUB, SUB);
+        ctx.fillStyle = '#4a1800';
+        ctx.fillRect(px, py + SUB - 1, SUB, 1);
+      } else if (v === 2) {
+        ctx.fillStyle = '#bcbcbc';
+        ctx.fillRect(px, py, SUB, SUB);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(px + 1, py + 1, SUB - 3, SUB - 3);
+      } else if (v === 3) {
+        ctx.fillStyle = waveShift ? '#1d4ed8' : '#2563eb';
+        ctx.fillRect(px, py, SUB, SUB);
+      } else if (v === 5) {
+        ctx.fillStyle = '#bae6fd';
+        ctx.fillRect(px, py, SUB, SUB);
+      }
+    }
+  }
+
+  // Eagle Base
+  if (gameState.eagleAlive) {
+    const ex = 7 * TILE, ey = 14 * TILE;
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(ex + 2, ey + 2, 28, 28);
+    ctx.fillStyle = '#f5c842';
+    ctx.beginPath();
+    ctx.moveTo(ex + 16, ey + 5);
+    ctx.lineTo(ex + 27, ey + 15);
+    ctx.lineTo(ex + 21, ey + 27);
+    ctx.lineTo(ex + 11, ey + 27);
+    ctx.lineTo(ex + 5, ey + 15);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  // Tanks & Enemies
+  gameState.tanks.forEach(t => drawTankSprite(ctx, t));
+  gameState.enemies.forEach(e => drawTankSprite(ctx, e));
+
+  // Bullets
+  ctx.fillStyle = '#ffffff';
+  for (const b of gameState.bullets) {
+    ctx.fillRect(Math.round(b.x - 3), Math.round(b.y - 3), 6, 6);
+  }
+
+  // Forest Canopy layer (conceals tanks underneath!)
+  for (let r = 0; r < 60; r++) {
+    for (let c = 0; c < 60; c++) {
+      if (gameState.sub[r][c] === 4) {
+        ctx.fillStyle = (r + c) % 2 === 0 ? '#16a34a' : '#15803d';
+        ctx.fillRect(c * SUB, r * SUB, SUB, SUB);
+      }
+    }
+  }
+
+  // Powerups
+  const puLabels = { shield: 'S', star: '★', bomb: 'B', clock: 'T', heal: '+' };
+  for (const pu of gameState.powerups) {
+    if (Math.floor(performance.now() / 120) % 2 === 0) {
+      ctx.fillStyle = '#f5c842';
+      ctx.fillRect(pu.x + 2, pu.y + 2, 24, 24);
+      ctx.fillStyle = '#000';
+      ctx.font = 'bold 16px Courier New';
+      ctx.textAlign = 'center';
+      ctx.fillText(puLabels[pu.kind] || '?', pu.x + 14, pu.y + 19);
+    }
+  }
+
+  // Explosions
+  for (const ex of gameState.explosions) {
+    const ratio = ex.timer / ex.max;
+    const rad = (ex.big ? 26 : 13) * (1.2 - ratio * 0.6);
+    ctx.fillStyle = ratio > 0.5 ? '#ffffff' : (ratio > 0.25 ? '#f5c842' : '#ef4444');
+    ctx.beginPath();
+    ctx.arc(ex.x, ex.y, rad, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+/* ============================================================================
+   10. BOOT & URL QUERY PARAMETER AUTO-PREFILL (?room=XXXX&mode=...)
+   ============================================================================ */
+window.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('playerNameInput').value = profile.name;
+  saveProfile();
+  connectWebSocket();
+
+  const params = new URLSearchParams(location.search);
+  const inviteRoom = params.get('room');
+  const inviteMode = params.get('mode');
+  if (inviteRoom) {
+    selectedHubMode = inviteMode === 'battle' ? 'battle' : 'coop';
+    document.getElementById('joinCodeInput').value = inviteRoom.toUpperCase().slice(0, 4);
+    openJoinScreen();
+    showToast(`Invite code ${inviteRoom.toUpperCase()} loaded!`);
+  }
+});
+</script>
+</body>
+</html>
